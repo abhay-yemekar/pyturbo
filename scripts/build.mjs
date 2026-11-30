@@ -33,7 +33,9 @@ for (const file of [
   'index.html',
   ...(await readdir('dist-runtime/assets')).map((name) => `assets/${name}`),
 ]) {
-  assets[`/${file}`] = createHash('sha256')
+  // Pages serves index.html at the root URL. Cache the response without a redirect.
+  const pathname = file === 'index.html' ? '/' : `/${file}`;
+  assets[pathname] = createHash('sha256')
     .update(await readFile(`dist-runtime/${file}`))
     .digest('hex');
 }

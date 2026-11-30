@@ -93,7 +93,7 @@ export class PythonRuntime {
       frame.title = 'Python execution runtime';
       frame.setAttribute('aria-hidden', 'true');
       frame.allow = 'cross-origin-isolated';
-      const source = new URL('/index.html', runtime);
+      const source = new URL('/', runtime);
       source.searchParams.set('editor', location.origin);
       if (__RUNTIME_HOST_ASSET__) source.searchParams.set('build', __RUNTIME_HOST_ASSET__);
       frame.src = source.href;

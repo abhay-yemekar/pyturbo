@@ -88,6 +88,9 @@ branch alias on `pyturbo-runtime`. The editor's `main` branch uses
 a runtime origin for a deployment. Verify that both previews report the same
 Git revision before testing.
 
+Cloudflare redirects `/index.html` to `/`. The editor embeds the root URL and
+the offline runtime caches it under the same canonical path.
+
 For other hosts, set `VITE_RUNTIME_ORIGIN` to the separate runtime's HTTPS
 origin when building the editor. Missing configuration and a same-origin runtime are
 rejected. The generated editor `_headers` allows only that runtime frame;

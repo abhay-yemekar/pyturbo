@@ -47,7 +47,7 @@ worker.addEventListener('fetch', (event) => {
     url.origin === worker.location.origin &&
     (url.pathname === '/' || url.pathname === '/index.html')
   ) {
-    url.pathname = '/index.html';
+    url.pathname = '/';
     url.search = '';
   }
   if (!Object.hasOwn(assets, url.href)) return;
