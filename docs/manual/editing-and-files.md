@@ -100,10 +100,24 @@ Run the desired main file from its editor. Other project files are available
 for Python imports. If Output or Help is active, Run uses the most recently
 active editor. See the [two-file example](examples.md#two-file-program).
 
-Project → Open project opens the saved workspace files; it does not open an
-arbitrary desktop folder. Project → Add item uses file upload. Deleting a project
-item removes that saved workspace item after the confirmation shown by the IDE;
-download important files before deleting them.
+Saved files and project membership are separate. The active program is always
+included when you run it. To import another saved or open source file, choose
+**Project → Add item…**, select its name, then choose **Add**. Uploading or
+opening a file alone does not include it in another program's execution.
+
+![Adding greetings.py to the current project](../images/manual-project-add.png)
+
+**Project → Include files** shows the current project's files. **Project → Open
+project…** starts a project with one chosen saved file. **Delete item** removes
+membership while keeping the saved source and open edits. **Close project**
+clears membership after any save/discard choices; cancelling keeps the project.
+These commands do not browse an arbitrary desktop folder.
+
+![The project contains the included helper and the active main program](../images/manual-project-files.png)
+
+Execution accepts at most 100 included files, 5 MiB per file and 32 MiB total.
+Unrelated saved files stay available through File → Open without being supplied
+to the running program.
 
 ## Share source
 
@@ -130,8 +144,11 @@ Cancelling a choice leaves the temporary project unsaved. Project → Delete ite
 removes an item from the temporary project while keeping the saved browser copy.
 Close the shared tab and return to your usual PyTurbo tab for your saved workspace.
 
-Python still uses the app's browser origin. Only run programs and packages you
-trust; a separate execution-origin boundary remains unfinished.
+In the separate-runtime build, Python runs on a different browser origin from
+the editor's saved workspace. It receives the current project's files. Programs
+and packages still have that runtime origin's browser/network capabilities;
+inspect them before running them. This local implementation still needs owner
+acceptance and hosting verification before publication.
 
 Do not include private data in programs you share. Large projects can exceed
 the share size limit; download their files instead.

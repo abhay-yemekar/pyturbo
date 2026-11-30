@@ -53,7 +53,8 @@ from greetings import greet
 print(greet("Ada"))
 ```
 
-Activate the `main.py` editor using F6 or Window → List all, then run. The
+Choose **Project → Add item…**, select `greetings.py`, and choose **Add** so the
+helper belongs to this project. Activate `main.py` using F6 or Window → List all, then run. The
 result is `Hello, Ada!`. Change the helper and run the main editor again to use
 the updated source.
 

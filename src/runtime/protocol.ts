@@ -70,7 +70,7 @@ export interface SharedChannels {
 }
 
 export type WorkerCommand =
-  | { type: 'init'; shared?: SharedChannels }
+  | { type: 'init'; shared?: SharedChannels; bridgeAssets?: boolean; epoch?: number }
   | {
       type: 'run';
       files: Record<string, string>;
@@ -85,8 +85,9 @@ export type WorkerCommand =
       filename: string;
       all: boolean;
     }
-  | { type: 'install'; packages: string[] }
-  | { type: 'repl'; source: string };
+  | { type: 'install'; packages: string[]; files?: Record<string, string> }
+  | { type: 'repl'; source: string; files?: Record<string, string> }
+  | RuntimeAssetResponse;
 
 export function projectPath(filename: string): string {
   const normalized = filename.replaceAll('\\', '/');
@@ -116,3 +117,5 @@ export function decodeSharedText(buffer: SharedArrayBuffer, length: number): str
   // TextDecoder's browser BufferSource contract excludes shared views.
   return new TextDecoder().decode(new Uint8Array(buffer, 0, length).slice());
 }
+
+import type { RuntimeAssetResponse } from './channel';

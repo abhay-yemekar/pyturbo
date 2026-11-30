@@ -203,20 +203,21 @@ test('runs the originally requested file if another editor is selected during co
   page,
 }) => {
   await page.addInitScript(() => {
+    if (window !== top) return;
     const state = window as unknown as {
       holdCompilation?: boolean;
       releaseCompilation?: () => void;
     };
-    const descriptor = Object.getOwnPropertyDescriptor(Worker.prototype, 'onmessage');
-    Object.defineProperty(Worker.prototype, 'onmessage', {
+    const descriptor = Object.getOwnPropertyDescriptor(MessagePort.prototype, 'onmessage');
+    Object.defineProperty(MessagePort.prototype, 'onmessage', {
       configurable: true,
       get: descriptor?.get,
-      set(this: Worker, handler: ((this: Worker, event: MessageEvent) => void) | null) {
+      set(this: MessagePort, handler: ((this: MessagePort, event: MessageEvent) => void) | null) {
         descriptor?.set?.call(
           this,
           handler &&
             ((event: MessageEvent) => {
-              if (event.data?.type === 'compiled' && state.holdCompilation) {
+              if (event.data?.event?.type === 'compiled' && state.holdCompilation) {
                 state.releaseCompilation = () => {
                   state.holdCompilation = false;
                   handler.call(this, event);
@@ -233,7 +234,7 @@ test('runs the originally requested file if another editor is selected during co
     (window as unknown as { holdCompilation: boolean }).holdCompilation = true;
   });
   await page.keyboard.press('Control+F9');
-  await page.waitForFunction(() => 'releaseCompilation' in window);
+  await page.waitForFunction(() => 'releaseCompilation' in window, undefined, { timeout: 15_000 });
   await command(page, 'New');
   const other = 'print("different editor")';
   await editor(page).fill(other);

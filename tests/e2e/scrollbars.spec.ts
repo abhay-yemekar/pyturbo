@@ -176,11 +176,14 @@ test('keeps the insertion caret visible after the last character of a long Pytho
         if (!context) throw new Error('Canvas 2D is unavailable');
         return Array.from(context.getImageData(78 * 9, 2 * 16 + 15, 1, 1).data);
       });
-  await expect.poll(cursor).toEqual([255, 255, 85, 255]);
+  // Avoid repeatedly sampling the same phase of the blinking caret.
+  const expectCursor = () =>
+    expect.poll(cursor, { intervals: [50, 75, 125, 175] }).toEqual([255, 255, 85, 255]);
+  await expectCursor();
   await page.keyboard.type('Z');
   await expect(editor(page)).toHaveValue(`${source}Z`);
-  await expect.poll(cursor).toEqual([255, 255, 85, 255]);
+  await expectCursor();
   await page.keyboard.press('Control+z');
   await expect(editor(page)).toHaveValue(source);
-  await expect.poll(cursor).toEqual([255, 255, 85, 255]);
+  await expectCursor();
 });

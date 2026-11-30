@@ -10,9 +10,9 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1",
+    "dev": "node scripts/serve.mjs dev",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs preview",
     "typecheck": "tsc --noEmit",
     "lint": "biome ci .",
     "format": "biome check --write .",

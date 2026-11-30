@@ -72,8 +72,9 @@ open file retains its current unsaved text.
 Open **Run → Arguments…** and separate arguments with `|`.
 `alpha|two words|3` supplies three strings after `sys.argv[0]`.
 
-Save helper source files using names that match their imports, then run the
-main editor. Python can import those project files. See
+Save helper source files using names that match their imports and include each
+with **Project → Add item…**, then run the main editor. Python receives those
+included files and the active program, rather than every saved file. See
 [examples](examples.md#two-file-program). A project file named after a standard
 library module can shadow it; choose distinctive helper names.
 
@@ -130,5 +131,11 @@ manager (pip)…** for compatible pure-Python wheels, for example
 `pyfiglet==1.0.4`. Packages are fetched from the network and execute code in
 your browser. Desktop-only binary extensions, subprocesses, and arbitrary
 native applications are unavailable.
+
+The separate-runtime build starts a fresh interpreter after Stop, Reset or a
+change to project membership/main program. Reinstall pure-Python wheels when
+needed after those changes; REPL names and in-memory package state do not carry
+into the new interpreter. Cached downloads and an installed package are
+different things.
 
 **Next:** [Menus and shortcuts →](menus-and-shortcuts.md)

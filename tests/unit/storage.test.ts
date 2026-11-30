@@ -33,6 +33,18 @@ beforeEach(() => {
 });
 
 describe('workspace storage', () => {
+  it('keeps explicit project membership without inheriting legacy saved files', () => {
+    expect(normalizeSettings({})).toMatchObject({ projectFiles: [] });
+    expect(normalizeSettings({ projectFiles: 'all saved files' })).toMatchObject({
+      projectFiles: [],
+    });
+    const names = ['main.py', 'lib/helper.py', '../private.py', 'main.py', null];
+    const settings = normalizeSettings({ projectFiles: names });
+    expect(settings).toMatchObject({ projectFiles: ['main.py', 'lib/helper.py'] });
+    names[0] = 'changed.py';
+    expect(settings).toMatchObject({ projectFiles: ['main.py', 'lib/helper.py'] });
+  });
+
   it('round trips independent files and settings', async () => {
     const store = new WorkspaceStore();
     await store.saveFiles([

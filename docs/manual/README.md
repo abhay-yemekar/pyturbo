@@ -26,6 +26,7 @@ Start with the first tutorial, or jump to a task below.
 - **I ran it twice:** [Each new run starts with clear output](running-and-debugging.md#run-and-read-the-result).
 - **How do I leave the output screen?** Press **Enter** after completion. [Output controls](running-and-debugging.md#run-and-read-the-result).
 - **Where are my files?** [Browser workspace and separate backups](editing-and-files.md#where-files-live).
+- **An import cannot find my helper:** [Include the file in the current project](editing-and-files.md#multiple-files-and-windows).
 - **The screen looks like an old version:** [Update a cached copy safely](settings-and-troubleshooting.md#an-old-version-keeps-appearing).
 - **A key does nothing:** [Browser and operating-system shortcuts](settings-and-troubleshooting.md#typing-or-a-shortcut-does-not-work).
 

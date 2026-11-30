@@ -833,6 +833,12 @@ test('opens the selected Project row with keys and mouse', async ({ page }) => {
     { name: 'two.py', mimeType: 'text/x-python', buffer: Buffer.from('two = 2') },
   ]);
   await expect(editor).toHaveValue('two = 2');
+  for (const name of ['NONAME00.PY', 'one.py', 'two.py']) {
+    await command(page, 'Add item…');
+    const dialog = page.getByRole('dialog', { name: 'Add Project Item', exact: true });
+    await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
+    await dialog.getByRole('button', { name: 'Add', exact: true }).press('Enter');
+  }
   await command(page, 'Project');
   await editor.press('End');
   await editor.press('Enter');

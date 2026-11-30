@@ -17,17 +17,27 @@ files. No response-time guarantee is published.
 
 ## Execution and data boundaries
 
-Pyodide runs Python in a Web Worker, keeping it off the UI thread. This is not a
-security boundary between arbitrary Python and every capability of the worker's
-browser origin. Python can use the JavaScript bridge and supported network APIs;
-imported packages execute code too. Inspect untrusted code before running it,
-especially on an origin containing files you want to keep private.
+The separate-runtime implementation runs Pyodide in a worker on another browser
+origin from the editor's saved workspace. A validated session channel relays
+declared commands and events; SharedArrayBuffer remains on the runtime origin.
+Only explicit project members and the current program cross this boundary.
+See [runtime boundaries and hosting](docs/runtime-boundary.md) for the design,
+limits and pending local/hosting acceptance. The deployed version must be checked
+separately; this branch is not a deployment certificate.
+
+Python can still use its runtime origin's JavaScript bridge, storage and allowed
+network APIs. Imported packages execute code too. This is not an OS sandbox or
+a guarantee that arbitrary programs are safe. Inspect programs/packages and do
+not include secrets in shared projects.
 
 There is no server execution or account storage. Files/settings use IndexedDB for
 the current origin/profile, and programs receive project files in a virtual
 filesystem. Browser storage is not a backup. Fresh run globals do not imply a
-new process, fully reset interpreter, or cryptographic isolation from earlier
-code. Reset restarts the worker.
+new process or cryptographic isolation from earlier code. Project membership or
+entry changes restart the worker. Same-project warm runs retain interpreter
+state outside the refreshed project modules. Stop ends the execution session;
+reset creates a fresh runtime session. Neither erases data intentionally written
+by Python to runtime-origin storage or undoes its network activity.
 
 Share links contain compressed source in their fragment. Loading opens files
 without intentionally running them. Anyone with the full link can read its code;
@@ -37,14 +47,16 @@ compressed and expanded content.
 
 Shared projects use a temporary application workspace. Run does not automatically
 save incoming source, and explicit saves ask before replacing an existing saved
-target. This protects the application's save workflow. Python and installed
-packages still have their worker origin's capabilities; these UI safeguards do
-not establish a separate-origin execution boundary.
+target. This protects the application's save workflow, separately from the
+execution-origin boundary.
 
 Live input/debugging require SharedArrayBuffer and COOP/COEP headers. Stop signals
 an interrupt and wakes waits, with worker reset as a fallback. Python and package
-downloads use the configured runtime/package sources. These controls still need
-end-to-end and deployment verification.
+downloads use the configured runtime/package sources. Relayed runtime assets
+are restricted to pinned URLs, omit credentials/referrers and verify SHA-256 on
+downloads and cache hits. Runtime startup cache hits also verify build-pinned
+hashes. These checks are not independent upstream signature certification.
+End-to-end and deployment gates remain in the implementation status.
 
 ## Contributor requirements
 

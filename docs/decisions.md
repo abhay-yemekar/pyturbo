@@ -88,6 +88,13 @@ release PRs, and default workflow token permissions remain read-only.
 The owner chose a private GitHub Projects board, with the five statuses in the plan.
 The owner also approved `issues: write` for the release workflow's labeling needs.
 
+On 5 November the owner approved a separate-origin browser runtime with a relay
+for live input/debugging, and execution limited to explicit current-project
+members plus the current program. On 30 November the owner asked for the local
+acceptance check in Chrome and approved the draft PR and the `pyturbo-runtime`
+Cloudflare Pages project. The [runtime boundary](runtime-boundary.md) records
+the design, limits and deployment checks.
+
 ## Reference questions still open
 
 The twenty IDE color groups and their defaults have now been transcribed from
