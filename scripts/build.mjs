@@ -13,13 +13,17 @@ if (CF_PAGES === '1' && CF_PAGES_URL && !VITE_RUNTIME_ORIGIN) {
   const host = new URL(CF_PAGES_URL).hostname;
   if (host === 'pyturbo.pages.dev' || host.endsWith('.pyturbo.pages.dev')) {
     if (!CF_PAGES_BRANCH) throw new Error('Cloudflare Pages did not report the build branch.');
-    const branch = CF_PAGES_BRANCH.toLowerCase().replace(/[^a-z0-9]/g, '-');
-    if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(branch))
+    // Pages truncates Git branch aliases to 28 characters in these projects.
+    const alias = CF_PAGES_BRANCH.toLowerCase()
+      .replace(/[^a-z0-9]/g, '-')
+      .slice(0, 28)
+      .replace(/-+$/, '');
+    if (!/^[a-z0-9]/.test(alias))
       throw new Error('Set VITE_RUNTIME_ORIGIN explicitly for this Pages branch.');
     process.env.VITE_RUNTIME_ORIGIN =
       CF_PAGES_BRANCH === 'main'
         ? 'https://pyturbo-runtime.pages.dev'
-        : `https://${branch}.pyturbo-runtime.pages.dev`;
+        : `https://${alias}.pyturbo-runtime.pages.dev`;
   }
 }
 
