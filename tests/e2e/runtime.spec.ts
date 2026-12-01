@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 const statusReference = JSON.parse(
   readFileSync(new URL('../unit/fixtures/golden/status-line.cells.json', import.meta.url), 'utf8'),
@@ -15,7 +15,38 @@ const statusAtlas = JSON.parse(
     new URL('../../public/fonts/Px437_IBM_VGA_9x16.atlas.json', import.meta.url),
     'utf8',
   ),
-) as { glyphs: number[][] };
+) as { width: number; height: number; glyphs: number[][] };
+
+type ExpectedCell = {
+  glyph: number[];
+  foreground: number[];
+  background: number[];
+};
+
+function firstRowMismatch(canvas: Locator, row: number, cells: ExpectedCell[]) {
+  return canvas.evaluate(
+    (element: HTMLCanvasElement, { cells, row, width, height }) => {
+      const context = element.getContext('2d');
+      if (!context) throw new Error('Canvas is unavailable');
+      const rowWidth = cells.length * width;
+      const top = row < 0 ? element.height + row * height : row * height;
+      const pixels = context.getImageData(0, top, rowWidth, height).data;
+      for (let column = 0; column < cells.length; column++) {
+        const cell = cells[column];
+        for (let y = 0; y < height; y++)
+          for (let x = 0; x < width; x++) {
+            const color = cell.glyph[y] & (1 << x) ? cell.foreground : cell.background;
+            const offset = (y * rowWidth + column * width + x) * 4;
+            const actual = Array.from(pixels.slice(offset, offset + 4));
+            if (color.some((byte, index) => byte !== actual[index]) || actual[3] !== 255)
+              return { column, x, y, expected: [...color, 255], actual };
+          }
+      }
+      return null;
+    },
+    { cells, row, width: statusAtlas.width, height: statusAtlas.height },
+  );
+}
 
 async function ready(page: Page): Promise<void> {
   await page.goto('/');
@@ -49,27 +80,7 @@ test('matches the independently measured ready-editor status row and restores it
       background: statusReference.rgb[attr >> 4],
     };
   });
-  const firstMismatch = () =>
-    canvas.evaluate(
-      (element: HTMLCanvasElement, { cells, row }) => {
-        const context = element.getContext('2d');
-        if (!context) throw new Error('Canvas is unavailable');
-        const pixels = context.getImageData(0, row * 16, cells.length * 9, 16).data;
-        for (let column = 0; column < cells.length; column++) {
-          const cell = cells[column];
-          for (let y = 0; y < 16; y++)
-            for (let x = 0; x < 9; x++) {
-              const color = cell.glyph[y] & (1 << x) ? cell.foreground : cell.background;
-              const offset = (y * cells.length * 9 + column * 9 + x) * 4;
-              const actual = Array.from(pixels.slice(offset, offset + 4));
-              if (color.some((byte, index) => byte !== actual[index]) || actual[3] !== 255)
-                return { column, x, y, expected: [...color, 255], actual };
-            }
-        }
-        return null;
-      },
-      { cells: expectedCells, row: statusReference.row },
-    );
+  const firstMismatch = () => firstRowMismatch(canvas, statusReference.row, expectedCells);
   await expect.poll(firstMismatch).toBeNull();
   await page.keyboard.press('Alt+r');
   await expect.poll(firstMismatch).not.toBeNull();
@@ -113,16 +124,28 @@ async function bottomRowColor(page: Page): Promise<number[]> {
 test('clears previous output and keeps pause instructions separate across consecutive runs', async ({
   page,
 }, testInfo) => {
+  await page.setViewportSize({ width: 800, height: 500 });
   await ready(page);
   await enablePauseAfterRun(page);
   const source = 'for i in range(1,10):\n    print(i, "")\n';
+  const canvas = page.getByRole('img', { name: /VGA desktop/ });
   const output = page.getByRole('log', { name: 'Program output' });
   const expected = Array.from({ length: 9 }, (_, index) => `${index + 1} \n`).join('');
+  const black = [0, 0, 0];
+  const gray = [170, 170, 170];
+  const rowCells = (text: string, foreground: number[], background: number[]) =>
+    Array.from(text.padEnd(80), (character) => ({
+      glyph: statusAtlas.glyphs[character.charCodeAt(0)],
+      foreground,
+      background,
+    }));
+  const footer = rowCells(' Press Enter to return to the editor', black, gray);
+  const emptyOutputRow = rowCells('', gray, black);
   await run(page, source);
   await expect.poll(() => output.textContent()).toBe(expected);
   await expect(page.getByTestId('runtime-status')).toContainText('Program finished');
   await expect(page.getByRole('status')).toContainText('Press Enter to return to the editor');
-  await expect.poll(() => bottomRowColor(page)).toEqual([170, 170, 170, 255]);
+  await expect.poll(() => firstRowMismatch(canvas, -1, footer)).toBeNull();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('textbox', { name: 'Python editor', exact: true })).toHaveValue(
     source,
@@ -131,14 +154,14 @@ test('clears previous output and keeps pause instructions separate across consec
   const latest = `${expected}second run\n`;
   await expect.poll(() => output.textContent()).toBe(latest);
   await expect(page.getByTestId('runtime-status')).toContainText('Program finished');
-  await expect.poll(() => bottomRowColor(page)).toEqual([170, 170, 170, 255]);
-  await page
-    .locator('canvas')
-    .first()
-    .screenshot({ path: testInfo.outputPath('pause-footer.png') });
+  const lastResult = rowCells('second run', gray, black);
+  await expect.poll(() => firstRowMismatch(canvas, 9, lastResult)).toBeNull();
+  await expect.poll(() => firstRowMismatch(canvas, -1, footer)).toBeNull();
+  await canvas.screenshot({ path: testInfo.outputPath('pause-footer.png') });
   await page.keyboard.press('Enter');
   await page.keyboard.press('Alt+F5');
-  await expect.poll(() => bottomRowColor(page)).toEqual([0, 0, 0, 255]);
+  await expect.poll(() => firstRowMismatch(canvas, 9, lastResult)).toBeNull();
+  await expect.poll(() => firstRowMismatch(canvas, -1, emptyOutputRow)).toBeNull();
   expect(await output.textContent()).toBe(latest);
 });
 
