@@ -379,3 +379,18 @@ test('keeps typing focused after entering and leaving DOS fullscreen', async ({ 
   await page.keyboard.type('# after fullscreen');
   await expect(editor(page)).toHaveValue(`${source}# after fullscreen`);
 });
+
+test('offers menu shortcuts in DOS fullscreen when Keyboard Lock is missing', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'keyboard', { value: undefined, configurable: true });
+  });
+  await mockEditor(page);
+  test.skip(!(await page.evaluate(() => document.fullscreenEnabled)), 'Fullscreen is unavailable.');
+  await page.getByRole('button', { name: 'DOS mode', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+  await expect(editor(page)).toBeFocused();
+  await expect(page.getByRole('status')).toContainText(
+    'Keyboard Lock is unavailable. Use menus for reserved shortcuts.',
+    { timeout: 3_000 },
+  );
+});
