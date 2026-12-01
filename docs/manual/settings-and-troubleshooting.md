@@ -69,10 +69,11 @@ space-only indentation. The change is undoable.
 
 ## DOS mode and phones
 
-The **DOS mode** button requests fullscreen. Where supported and permitted,
-Keyboard Lock can help receive keys reserved by a browser. Support and prompts
-vary. Escape or the browser’s fullscreen control leaves fullscreen; the browser
-may require holding Escape when keyboard locking is active.
+The **DOS mode** button requests fullscreen. Where supported, Keyboard Lock
+can help receive keys reserved by the browser. If PyTurbo reports that Keyboard
+Lock is unavailable, use the menus for those commands. Press Escape or use
+the browser’s fullscreen control to leave fullscreen. You may need to hold
+Escape when the browser has locked the keyboard.
 
 Use the on-screen command buttons when a keyboard has no F-keys. Landscape
 orientation gives the editor more room on a phone. Physical phone and Safari

@@ -3347,16 +3347,17 @@ export class Application {
       return;
     }
     await this.root.requestFullscreen();
-    const keyboard = (
-      navigator as Navigator & { keyboard?: { lock(keys?: string[]): Promise<void> } }
-    ).keyboard;
+    const keyboard = (navigator as Navigator & { keyboard?: { lock?(): Promise<void> } }).keyboard;
+    let locked = false;
     try {
-      await keyboard?.lock();
+      if (keyboard?.lock) {
+        await keyboard.lock();
+        locked = true;
+      }
     } catch {
-      this.announce(
-        'Fullscreen enabled. Keyboard Lock is unavailable; use menus for reserved shortcuts.',
-      );
+      // Fullscreen still works when the browser rejects Keyboard Lock.
     }
+    if (!locked) this.announce('Keyboard Lock is unavailable. Use menus for reserved shortcuts.');
     this.focus();
     this.fit();
   }
