@@ -150,6 +150,7 @@ vite.config.ts.timestamp-*
 
 # Project output
 dist/
+dist-runtime/
 coverage/
 playwright-report/
 test-results/

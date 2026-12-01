@@ -58,6 +58,14 @@ Open Vite's printed URL. If pnpm is unavailable, substitute
 the COOP/COEP headers required by SharedArrayBuffer. The first Python load and
 new package installation require network access.
 
+The separate-runtime branch starts two local servers: the editor at Vite's
+printed editor URL and the browser Python host at `http://127.0.0.1:4186`.
+Keep both running. `pnpm build` produces `dist/` for the editor and
+`dist-runtime/` for the runtime; `pnpm preview --port 4173 --strictPort` serves
+both. See [runtime hosting and boundaries](docs/runtime-boundary.md) before
+deploying this branch. Cloudflare editor builds select the matching runtime
+branch. For other hosts, configure a separate HTTPS runtime origin.
+
 ```sh
 pnpm lint
 pnpm typecheck

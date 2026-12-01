@@ -94,7 +94,8 @@ async function stored(page: Page): Promise<Record<string, string>> {
 
 async function shared(page: Page, realPython = false, isolated = true): Promise<void> {
   if (!isolated)
-    await page.route('**/', async (route) => {
+    await page.context().route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
       const response = await route.fetch();
       const headers = response.headers();
       delete headers['cross-origin-opener-policy'];
@@ -259,7 +260,7 @@ test('saves a shared file under a new name without changing the existing saved f
   await expect(editor(page)).toHaveValue(sharedSource);
 });
 
-test('removes an incoming project item without deleting a same-named saved file', async ({
+test('removes incoming project membership while keeping saved files and open edits', async ({
   page,
 }) => {
   await shared(page);
@@ -269,6 +270,7 @@ test('removes an incoming project item without deleting a same-named saved file'
   await expect(dialog).toContainText('temporary workspace');
   await dialog.getByRole('button', { name: 'Delete', exact: true }).press('Enter');
   expect(await stored(page)).toEqual(before);
+  await expect(editor(page)).toHaveValue(sharedSource);
 });
 
 test('keeps long saved filenames readable before an overwrite choice', async ({ page }) => {

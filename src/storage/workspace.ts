@@ -27,6 +27,7 @@ export interface WorkspaceSettings {
   textMouse: boolean;
   stderrColor: boolean;
   arguments: string[];
+  projectFiles: string[];
   colors: Record<string, number>;
   desktop: Array<{ filename: string; x: number; y: number; w: number; h: number }>;
 }
@@ -48,6 +49,7 @@ export const defaultSettings: WorkspaceSettings = {
   textMouse: false,
   stderrColor: true,
   arguments: [],
+  projectFiles: [],
   colors: {},
   desktop: [],
 };
@@ -89,7 +91,13 @@ export function validateFile(value: unknown): WorkspaceFile {
 
 /** Validate persisted preferences without trusting old or hand-edited database data. */
 export function normalizeSettings(value: unknown): WorkspaceSettings {
-  const output: WorkspaceSettings = { ...defaultSettings, arguments: [], colors: {}, desktop: [] };
+  const output: WorkspaceSettings = {
+    ...defaultSettings,
+    arguments: [],
+    projectFiles: [],
+    colors: {},
+    desktop: [],
+  };
   if (!value || typeof value !== 'object') return output;
   const saved = value as Partial<WorkspaceSettings>;
   if (saved.screenMode === 'exact' || saved.screenMode === 'fill')
@@ -131,6 +139,17 @@ export function normalizeSettings(value: unknown): WorkspaceSettings {
     saved.arguments.every((argument) => typeof argument === 'string')
   )
     output.arguments = [...saved.arguments];
+  if (Array.isArray(saved.projectFiles)) {
+    const members = new Set<string>();
+    for (const name of saved.projectFiles) {
+      try {
+        members.add(validateFilename(name));
+      } catch {
+        // Old settings never implicitly include unrelated saved work.
+      }
+    }
+    output.projectFiles = [...members];
+  }
   if (saved.colors && typeof saved.colors === 'object' && !Array.isArray(saved.colors)) {
     for (const [key, attr] of Object.entries(saved.colors)) {
       if (

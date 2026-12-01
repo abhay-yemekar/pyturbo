@@ -140,7 +140,7 @@ export const menus: Menu[] = [
       item('~O~pen project…', 'project-open'),
       item('~C~lose project', 'project-close'),
       separator,
-      item('~A~dd item…', 'upload'),
+      item('~A~dd item…', 'project-add'),
       item('~D~elete item', 'project-delete'),
       unavailable('Local options…'),
       item('~I~nclude files…', 'imports'),

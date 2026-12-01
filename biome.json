@@ -8,6 +8,7 @@
       "!public/fonts",
       "!pnpm-lock.yaml",
       "!dist",
+      "!dist-runtime",
       "!playwright-report",
       "!test-results"
     ]

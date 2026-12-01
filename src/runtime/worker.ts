@@ -3,6 +3,8 @@ import debuggerSource from '../python/debugger.py?raw';
 import graphicsSource from '../python/graphics.py?raw';
 import runnerSource from '../python/runner.py?raw';
 import turtleSource from '../python/turtle.py?raw';
+import { createRuntimeAssetFetch } from './asset-fetch';
+import { parseRuntimeRequest, type RuntimeAssetRequest } from './channel';
 import {
   decodeSharedText,
   PYODIDE_BASE,
@@ -34,7 +36,7 @@ interface PyodideAPI {
 }
 
 const scope = self as unknown as {
-  postMessage(event: RuntimeEvent): void;
+  postMessage(event: RuntimeEvent | RuntimeAssetRequest): void;
   onmessage: ((event: MessageEvent<WorkerCommand>) => void) | null;
 };
 let python: PyodideAPI;
@@ -45,6 +47,10 @@ let previousFiles = new Set<string>();
 let busy = false;
 let output = { stdout: '', stderr: '' };
 let lastFlush = 0;
+let workerEpoch = 1;
+const assets = createRuntimeAssetFetch(globalThis.fetch.bind(globalThis), (request) =>
+  scope.postMessage({ ...request, epoch: workerEpoch }),
+);
 const decoders = { stdout: new TextDecoder(), stderr: new TextDecoder() };
 
 function emit(event: RuntimeEvent): void {
@@ -107,7 +113,13 @@ function debugPause(stateJSON: string): string {
   return command;
 }
 
-async function initialize(channels?: SharedChannels): Promise<void> {
+async function initialize(
+  channels?: SharedChannels,
+  bridgeAssets = false,
+  epoch = 1,
+): Promise<void> {
+  workerEpoch = epoch;
+  if (bridgeAssets) globalThis.fetch = assets.fetch;
   shared = channels;
   control = channels ? new Int32Array(channels.control) : undefined;
   status('loading', 'Loading Python…');
@@ -235,7 +247,8 @@ async function run(command: Extract<WorkerCommand, { type: 'run' }>): Promise<vo
   status('ready', result.ok ? 'Program finished' : 'Program stopped with an error');
 }
 
-async function install(packages: string[]): Promise<void> {
+async function install(packages: string[], files?: Record<string, string>): Promise<void> {
+  if (files) syncFiles(files);
   status('installing', `Installing ${packages.join(', ')}…`);
   await python.loadPackage('micropip');
   python.globals.set('_pt_packages', JSON.stringify(packages));
@@ -247,7 +260,8 @@ async function install(packages: string[]): Promise<void> {
   status('ready', 'Packages installed');
 }
 
-async function repl(source: string): Promise<void> {
+async function repl(source: string, files?: Record<string, string>): Promise<void> {
+  if (files) syncFiles(files);
   fallbackInput = [];
   status('running', 'Python shell');
   python.globals.set('_pt_repl_source', source);
@@ -262,6 +276,12 @@ async function repl(source: string): Promise<void> {
 }
 
 scope.onmessage = (event) => {
+  if (event.data.type === 'asset-response') {
+    const response = parseRuntimeRequest(event.data);
+    if (response?.type === 'asset-response' && response.epoch === workerEpoch)
+      assets.receive(response);
+    return;
+  }
   const command = event.data;
   if (busy) return;
   busy = true;
@@ -269,7 +289,7 @@ scope.onmessage = (event) => {
     try {
       switch (command.type) {
         case 'init':
-          await initialize(command.shared);
+          await initialize(command.shared, command.bridgeAssets, command.epoch);
           break;
         case 'run':
           await run(command);
@@ -278,10 +298,10 @@ scope.onmessage = (event) => {
           await compile(command);
           break;
         case 'install':
-          await install(command.packages);
+          await install(command.packages, command.files);
           break;
         case 'repl':
-          await repl(command.source);
+          await repl(command.source, command.files);
           break;
       }
     } catch (error) {

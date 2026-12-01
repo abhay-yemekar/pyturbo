@@ -175,6 +175,7 @@ export class Application {
   private readonly renderer = new CanvasRenderer(this.canvas, this.buffer);
   private settings: WorkspaceSettings = structuredClone(defaultSettings);
   private files: WorkspaceFile[] = [];
+  private projectMembers = new Set<string>();
   private sharedWorkspace = false;
   private readonly sharedSavedNames = new WeakMap<EditorBuffer, string>();
   private windows: IdeWindow[] = [];
@@ -443,6 +444,7 @@ export class Application {
     try {
       this.settings = await this.store.loadSettings();
       this.files = await this.store.loadFiles();
+      this.projectMembers = new Set(this.settings.projectFiles);
     } catch (error) {
       this.status = `Storage unavailable: ${String(error)}`;
     }
@@ -454,6 +456,7 @@ export class Application {
           this.sharedNotice.hidden = false;
           // Incoming projects must not inherit the saved workspace's file set.
           this.files = [];
+          this.projectMembers = new Set(Object.keys(shared.files));
           for (const [name, content] of Object.entries(shared.files))
             this.openEditor(name, content, true);
           const active = this.windows.find(
@@ -619,6 +622,9 @@ export class Application {
   }
   private get editor(): EditorBuffer | undefined {
     return this.active?.editor;
+  }
+  private get projectEditor(): EditorBuffer | undefined {
+    return this.editor ?? this.windows.findLast((window) => window.editor)?.editor;
   }
   private focus(): void {
     if (this.dialog) {
@@ -2344,7 +2350,11 @@ export class Application {
           ['Install a pure Python wheel from PyPI.', 'Built-in Pyodide packages load on import.'],
           [{ label: 'Packages (separated by spaces)', value: '' }],
           ([packages]) => {
-            this.runtime.install(packages.split(/\s+/).filter(Boolean));
+            this.runtime.install(
+              packages.split(/\s+/).filter(Boolean),
+              this.fileMap(),
+              this.projectEditor?.filename ?? null,
+            );
           },
         );
         break;
@@ -2509,29 +2519,14 @@ export class Application {
       case 'project-open':
         this.openFileDialog(true);
         break;
+      case 'project-add':
+        this.addProjectItem();
+        break;
       case 'project-close':
-        this.closeAll();
+        this.closeAll(true);
         break;
       case 'project-delete':
-        if (editor)
-          this.openDialog(
-            'Delete Project Item',
-            [
-              this.sharedWorkspace
-                ? `Remove ${editor.filename} from the temporary workspace?`
-                : `Remove ${editor.filename} from browser storage?`,
-              this.sharedWorkspace
-                ? 'Saved files in your browser will not be deleted.'
-                : 'Download a copy first if you need to keep it.',
-            ],
-            [],
-            async () => {
-              if (!this.sharedWorkspace) await this.store.deleteFile(editor.filename);
-              this.files = this.files.filter((file) => file.name !== editor.filename);
-              this.windows = this.windows.filter((window) => window.editor !== editor);
-            },
-            { buttons: ['Delete', 'Cancel'] },
-          );
+        this.removeProjectItem();
         break;
       case 'imports':
         this.message(
@@ -2608,7 +2603,7 @@ export class Application {
     this.focus();
   }
 
-  private projectFiles(): WorkspaceFile[] {
+  private workspaceFiles(): WorkspaceFile[] {
     const files = new Map(this.files.map((file) => [file.name, file]));
     for (const window of this.windows)
       if (window.editor)
@@ -2618,6 +2613,62 @@ export class Application {
           updatedAt: Date.now(),
         });
     return [...files.values()];
+  }
+  private projectFiles(): WorkspaceFile[] {
+    const included = new Set(this.projectMembers);
+    const entry = this.projectEditor;
+    if (entry) included.add(entry.filename);
+    return this.workspaceFiles().filter((file) => included.has(file.name));
+  }
+  private async includeProjectFiles(names: string[]): Promise<void> {
+    this.projectMembers = new Set(names.map(validateFilename));
+    this.dirty = true;
+    if (!this.sharedWorkspace) {
+      this.settings.projectFiles = [...this.projectMembers];
+      await this.saveSettings();
+    }
+  }
+  private addProjectItem(): void {
+    const files = this.workspaceFiles();
+    this.openDialog(
+      'Add Project Item',
+      ['Include a saved or open file in this project.', 'Use File > Upload for a device file.'],
+      [{ label: 'Name', value: '' }],
+      async ([name], _choice, selected) => {
+        const file = name ? files.find((file) => file.name === name) : files[selected];
+        if (!file) throw new Error('Choose a saved or open file to include.');
+        await this.includeProjectFiles([...this.projectMembers, file.name]);
+        this.announce(`${file.name} included in the current project.`);
+      },
+      { list: files.map((file) => file.name), buttons: ['Add', 'Cancel'], width: 64 },
+    );
+  }
+  private removeProjectItem(): void {
+    const names = [...this.projectMembers];
+    if (!names.length) {
+      this.message('Project', [
+        'No explicitly included project files.',
+        'The active program is included when you run it.',
+      ]);
+      return;
+    }
+    this.openDialog(
+      'Delete Project Item',
+      [
+        this.sharedWorkspace
+          ? 'Remove an item from the temporary workspace?'
+          : 'Remove an item from the current project?',
+        'Saved files and open edits will be kept.',
+      ],
+      [{ label: 'Name', value: '' }],
+      async ([name], _choice, selected) => {
+        const target = name || names[selected];
+        if (!this.projectMembers.has(target)) throw new Error('Choose an included project file.');
+        await this.includeProjectFiles([...this.projectMembers].filter((name) => name !== target));
+        this.announce(`${target} removed from project membership; source kept.`);
+      },
+      { list: names, buttons: ['Delete', 'Cancel'], width: 64 },
+    );
   }
   private fileMap(): Record<string, string> {
     return Object.fromEntries(this.projectFiles().map((file) => [file.name, file.content]));
@@ -2751,15 +2802,16 @@ export class Application {
       project ? 'Open Project' : 'Open a File',
       ['Browser workspace · /pyturbo/project'],
       [{ label: 'Name', value: '*.py' }],
-      ([name], _choice, selected) => {
-        if (project) {
-          for (const file of files) this.openEditor(file.name, file.content);
-          this.showWindow('project');
-          return;
-        }
+      async ([name], _choice, selected) => {
         const file =
           name === '*.py' || !name ? files[selected] : files.find((file) => file.name === name);
         if (!file) throw new Error('File not found. Use Upload to open a file from your device.');
+        if (project) {
+          await this.includeProjectFiles([file.name]);
+          this.openEditor(file.name, file.content);
+          this.showWindow('project');
+          return;
+        }
         this.openEditor(file.name, file.content);
       },
       {
@@ -2792,9 +2844,14 @@ export class Application {
       );
     else close();
   }
-  private closeAll(): void {
+  private closeAll(clearProject = false): void {
     const close = () => {
       this.windows = [];
+      if (clearProject) {
+        this.projectMembers.clear();
+        if (!this.sharedWorkspace) this.settings.projectFiles = [];
+        this.runtime.reset();
+      }
       this.persistDesktop();
       this.dirty = true;
     };
@@ -2846,7 +2903,8 @@ export class Application {
   private trackError(): void {
     const error = this.errors[this.errorIndex];
     if (!error) return;
-    const file = this.projectFiles().find((file) => file.name === error.filename);
+    // Source navigation does not expand the files supplied to execution.
+    const file = this.workspaceFiles().find((file) => file.name === error.filename);
     if (!file) return;
     const window = this.openEditor(file.name, file.content);
     window.editor?.goto(error.line - 1, error.column - 1);
@@ -3093,6 +3151,8 @@ export class Application {
         this.focus();
         break;
       case 'complete':
+        this.pendingRun = undefined;
+        this.compileRequested = false;
         this.inputWaiting = false;
         this.cpu = undefined;
         this.singleKeyInput = false;
@@ -3468,7 +3528,7 @@ export class Application {
         if (this.inputWaiting) {
           this.inputWaiting = false;
           this.runtime.input(value);
-        } else this.runtime.repl(value);
+        } else this.runtime.repl(value, this.fileMap(), this.projectEditor?.filename ?? null);
         this.syncInput();
         this.dirty = true;
         return;

@@ -57,6 +57,15 @@ test('refreshes changed project modules and removes deleted modules between warm
     },
     { name: 'helper.py', mimeType: 'text/x-python', buffer: Buffer.from('VALUE = 11\n') },
   ]);
+  for (const name of ['main.py', 'helper.py']) {
+    await page
+      .getByRole('navigation', { name: 'Main menu', exact: true })
+      .getByRole('button', { name: 'Add item…', exact: true })
+      .press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Add Project Item', exact: true });
+    await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
+    await dialog.getByRole('button', { name: 'Add', exact: true }).press('Enter');
+  }
   await activateFile(page, 'main.py');
   await run(page);
   await expect(output(page)).toContainText('helper value 11');
@@ -72,10 +81,12 @@ test('refreshes changed project modules and removes deleted modules between warm
   await activateFile(page, 'helper.py');
   await page.keyboard.press('Alt+p');
   await page.keyboard.press('d');
+  await page
+    .getByRole('dialog', { name: 'Delete Project Item', exact: true })
+    .getByRole('textbox', { name: 'Name', exact: true })
+    .fill('helper.py');
   await accept(page, 'Delete Project Item', 'Delete');
-  // IndexedDB deletion finishes asynchronously; wait for its editor to close
-  // before taking another project snapshot for the next run.
-  await expect(editor(page)).not.toHaveValue('VALUE = 22\n');
+  await expect(editor(page)).toHaveValue('VALUE = 22\n');
   await activateFile(page, 'main.py');
   await run(page);
   await expect(output(page)).toContainText("ModuleNotFoundError: No module named 'helper'");
@@ -250,14 +261,14 @@ test('cold reloads the cached app and Python worker while offline', async ({
     .poll(
       () =>
         page.evaluate(async () => {
-          const cache = await caches.open('pyodide-314.0.7');
+          const cache = await caches.open('pyturbo-runtime-314.0.7-verified');
           return (await cache.keys()).map((request) => request.url);
         }),
       { timeout: 30_000 },
     )
     .toEqual(
       expect.arrayContaining([
-        expect.stringContaining('/pyodide.mjs'),
+        expect.stringContaining('/pyodide-lock.json'),
         expect.stringContaining('/pyodide.asm.wasm'),
         expect.stringContaining('/python_stdlib.zip'),
       ]),
@@ -274,4 +285,33 @@ test('cold reloads the cached app and Python worker while offline', async ({
   await expect(status(page)).toContainText(/Python .* ready/, { timeout: 60_000 });
   await run(page, 'print("fresh worker ran offline")\n');
   await expect(output(page)).toContainText('fresh worker ran offline');
+});
+
+test('runs online when runtime offline-cache installation fails', async ({ page }) => {
+  let attempted = false;
+  page.on('console', (message) => {
+    if (message.text() === 'SYNTHETIC_RUNTIME_CACHE_FAILURE') attempted = true;
+  });
+  // Firefox does not route the registration script request. Model the native
+  // failed-install state on the runtime frame, leaving the editor PWA intact.
+  await page.addInitScript(() => {
+    if (window === top) return;
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: {
+        async register() {
+          console.log('SYNTHETIC_RUNTIME_CACHE_FAILURE');
+          return { installing: Object.assign(new EventTarget(), { state: 'redundant' }) };
+        },
+        get ready() {
+          return Promise.reject(new Error('Synthetic install failure'));
+        },
+      },
+    });
+  });
+  await page.goto('/');
+  await expect(status(page)).toContainText(/Python .* ready/, { timeout: 30_000 });
+  await run(page, 'print("Online execution survived cache failure")\n');
+  await expect(output(page)).toContainText('Online execution survived cache failure');
+  expect(attempted).toBe(true);
 });
