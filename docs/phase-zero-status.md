@@ -9,7 +9,7 @@ Updated on 2 December 2026. **Phase 0 remains open.** The
 | GitHub, licensing, CI and Cloudflare Pages       | Verified              | Required CI, preview deployments, the original editor origin and the isolated runtime origin are operational.                                                                                        |
 | Licensed 9×16 font, renderer and integer scaling | Covered by automation | The default 80×25 desktop draws at 720×400. The Run menu regression covers the full canvas at 1×, 2× and 3×.                                                                                         |
 | Browser Python, input and interrupts             | Verified              | The real runtime ran on matching Pages previews and production. CI exercises input and interrupt behavior.                                                                                           |
-| Browser and OS shortcuts                         | Partial               | Native Chrome and owner-run Safari observations cover a subset of keys. Controlled browser checks cover the fullscreen workflow and the Keyboard Lock API. Reserved keys still need native evidence. |
+| Browser and OS shortcuts                         | Partial               | Native Windows Chrome and Edge results cover Run, output and several reserved shortcuts. The owner reported a partial macOS Safari pass. Native Firefox and the remaining matrix entries are open. |
 | Palette and visual baseline                      | Covered by automation | Cell fixtures cover the Py menu badge, ready-editor hints, and editor position indicator. The graphical baseline covers PyTurbo's own retro desktop and Run menu.                                    |
 
 PyTurbo's current visual criterion comes from its own colors and layout. The
@@ -73,25 +73,46 @@ are a partial matrix entry rather than a clean-profile compatibility result.
 | Right with Run open | Compile opened, providing a menu-navigation alternative.                       |
 | Ctrl+T              | Chrome opened a new browser tab.                                               |
 
-No F11, Alt+F4, Ctrl+W/N/Tab, native clipboard/IME or fullscreen Keyboard Lock
-result is claimed. Browser control stopped when it could no longer reliably
-verify the active URL. Native testing paused at that point; no further UI input
-was sent. Source and extension settings were not changed.
+This October session ended when browser control could no longer verify the
+active URL. The December session below covers additional keys.
 
-Playwright Chromium/Firefox/WebKit results remain useful engine checks. They do
-not establish native shortcut capture, real Safari/macOS/iOS behavior, Android
-behavior or physical hardware-keyboard usability. The owner approved continuing
-implementation while real-device gates stay explicitly open.
+## Native Chrome and Edge checks, 2 December 2026
 
-## Current keyboard evidence
+The editor had focus on [production](https://pyturbo.pages.dev/) after
+[PR #72](https://github.com/abhay-yemekar/pyturbo/pull/72). These checks used
+Windows desktop key input on Windows 11 26H2 (build 26300.9974), in Chrome
+158.0.8127.88 Incognito and Edge 158.0.4370.45 InPrivate.
 
-The owner's Safari checklist covered typing, arrows, Run with live input,
-Help, Open, zoom, menu navigation and DOS mode on macOS. The exact browser
-version was described as current. Windows Chrome 158 and Edge 158 both
-accepted the Keyboard Lock API and ran Python in fullscreen during automated
-checks. The Firefox and WebKit engines ran Python in fullscreen with their
-menu fallback. The latest native Windows session ended before key input
-because the active browser URL could not be verified.
+| Input      | Normal browser window                                      | PyTurbo DOS mode                                              |
+| ---------- | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| F11        | Toggled browser fullscreen in Chrome and Edge.             | Open.                                                         |
+| Alt+F      | Opened PyTurbo's File menu in Chrome and Edge.              | Open.                                                         |
+| F10        | Opened a PyTurbo menu in Chrome.                           | Open.                                                         |
+| Ctrl+F9    | Ran Python and produced `Hello, world!` in both browsers.  | Covered by browser automation.                                |
+| Alt+F5     | Opened and closed the output screen in both browsers.     | Open.                                                         |
+| Ctrl+T     | Opened a browser tab in both browsers.                     | Deleted text with the editor's word command in both browsers. |
+| Ctrl+Tab   | Switched browser tabs in both browsers.                   | Switched browser tabs and exited DOS mode in both browsers.   |
+| Ctrl+N     | Opened a new Chrome window.                                | Neither browser opened a new window.                         |
+| Ctrl+W     | Edge opened its leave-site prompt for the test draft.      | The PyTurbo tab stayed open in both browsers.                 |
+| Alt+F3     | Opened PyTurbo's Save File dialog when closing in Edge.    | Open.                                                         |
+
+Alt+F4 also closed the blank Chrome window created for the Ctrl+N check.
+The DOS mode button entered fullscreen in both browsers and exited it in
+Chrome. Separate automated sessions exercised an accepted Keyboard Lock API
+request and a Python run in fullscreen on both browsers.
+
+## Firefox and Safari evidence
+
+The headed Playwright Firefox 157.0 build opened production on Windows.
+Desktop control ended before any key input because it could not enforce its
+URL checks in that browser. Firefox and WebKit automation verified fullscreen
+Python and the menu fallback.
+
+The owner's native Safari checklist on macOS covered typing, arrows, Run with
+live input, Help, Open, zoom, menu navigation and DOS mode. The owner described
+the version as current. The remaining macOS shortcuts, native Firefox,
+clipboard and IME still need verification. Safari on iOS and Android are
+tracked separately as mobile checks.
 
 ## Work needed to close Phase 0
 
