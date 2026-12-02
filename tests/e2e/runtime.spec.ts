@@ -60,7 +60,7 @@ async function run(page: Page, source: string): Promise<void> {
   await page.keyboard.press('Control+F9');
 }
 
-test('matches the independently measured ready-editor status row and restores it after a menu', async ({
+test('paints PyTurbo’s ready-editor commands and restores them after a menu', async ({
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 800, height: 500 });

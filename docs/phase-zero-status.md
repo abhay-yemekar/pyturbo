@@ -1,29 +1,27 @@
 # Phase 0 checklist
 
-Updated on 4 November 2026. **Phase 0 is not complete.** This checklist tracks
-the five foundation tasks and exit criteria in the
-[agreed roadmap](project-plan.md#phase-0-foundations-and-spikes-1-week).
-Implemented features from later phases do not close these verification gates.
+Updated on 2 December 2026. **Phase 0 remains open.** The
+[original roadmap](project-plan.md#phase-0-foundations-and-spikes-1-week) and
+[accepted decisions](decisions.md) define the current foundation work.
 
-| Foundation task                                                                | Status   | Evidence and remaining work                                                                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository, licence, CI, hooks and Pages with COOP/COEP                        | Verified | Personal repository, MIT source licence and separate font notice, required checks, previews and production are working. PR #47 passed all five required jobs, CodeQL and Pages; production returned HTTP 200 with isolation headers.                                                              |
-| Licensed 9×16 atlas, canvas renderer, integer scaling and reference comparison | Partial  | Native 720×400 and integer 2×/3× rendering are tested. Original menu-bar cells and three pull-down widths were measured independently. Complete desktop/menu/status-line reference baselines remain open.                                                                                         |
-| Worker Python, shared-buffer input and interrupts on a preview                 | Verified | Deployed runtime checks exercised real Python print/input, infinite-loop recovery and Stop during input/debugger waits. Full CI continues to cover these paths. The nine latest production smoke cases include real input and fresh output; they do not independently repeat every Stop scenario. |
-| Native shortcut matrix in four browsers and fullscreen Keyboard Lock           | Partial  | Windows Chrome spot checks are recorded below. Remaining Chrome keys, Edge, Firefox, Safari and native fullscreen/Keyboard Lock checks remain open.                                                                                                                                               |
-| Final palette tables and golden-screen format                                  | Partial  | Palette tables, all 20 observed Colors groups and text/attribute fixture format exist. The measured Color-mode selected-disabled correction shipped in PR #50. The normal status row has an independent fixture and local browser checks; complete original-screen baselines remain open.         |
+| Foundation task                                  | Status                | Evidence                                                                                                                                                                                             |
+| ------------------------------------------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub, licensing, CI and Cloudflare Pages       | Verified              | Required CI, preview deployments, the original editor origin and the isolated runtime origin are operational.                                                                                        |
+| Licensed 9×16 font, renderer and integer scaling | Covered by automation | The default 80×25 desktop draws at 720×400. The Run menu regression covers the full canvas at 1×, 2× and 3×.                                                                                         |
+| Browser Python, input and interrupts             | Verified              | The real runtime ran on matching Pages previews and production. CI exercises input and interrupt behavior.                                                                                           |
+| Browser and OS shortcuts                         | Partial               | Native Chrome and owner-run Safari observations cover a subset of keys. Controlled browser checks cover the fullscreen workflow and the Keyboard Lock API. Reserved keys still need native evidence. |
+| Palette and visual baseline                      | Covered by automation | Cell fixtures cover the Py menu badge, ready-editor hints, and editor position indicator. The graphical baseline covers PyTurbo's own retro desktop and Run menu.                                    |
 
-The plan's exit criteria have two parts:
+PyTurbo's current visual criterion comes from its own colors and layout. The
+menu bar starts with the Py badge, the active file has a cyan title strip,
+and the bottom bar shows Run and User screen. The agreed 80×25 grid, 9×16
+font, and shortcut workflows are part of the checks.
 
-- **Python prints and reads input on a deployed preview: verified.** See the
-  [runtime and deployment record](implementation-status.md#repository-and-hosting).
-- **The menu bar, desktop and status line match the original visual target:
-  open.** The owner retained the plan's 720×400, 9×16 grid after observing the
-  reference emulator's 640×400, 8×16 grid. Those different fonts prevent a claim
-  of literal pixel equality. Independent cell/palette measurements and full
-  screen verification are still required within that agreed choice. The menu-bar
-  row and normal ready-editor status row have independent cell facts; complete
-  desktop/window baselines remain open.
+Browser Python ran and accepted input on deployed previews. The paired
+runtime and editor also passed project file and offline checks after
+[PR #69](https://github.com/abhay-yemekar/pyturbo/pull/69).
+[PR #70](https://github.com/abhay-yemekar/pyturbo/pull/70) added direct pixel
+checks for the output and its separate Enter prompt.
 
 ## Latest delivered comparison
 
@@ -85,11 +83,19 @@ not establish native shortcut capture, real Safari/macOS/iOS behavior, Android
 behavior or physical hardware-keyboard usability. The owner approved continuing
 implementation while real-device gates stay explicitly open.
 
+## Current keyboard evidence
+
+The owner's Safari checklist covered typing, arrows, Run with live input,
+Help, Open, zoom, menu navigation and DOS mode on macOS. The exact browser
+version was described as current. Windows Chrome 158 and Edge 158 both
+accepted the Keyboard Lock API and ran Python in fullscreen during automated
+checks. The Firefox and WebKit engines ran Python in fullscreen with their
+menu fallback. The latest native Windows session ended before key input
+because the active browser URL could not be verified.
+
 ## Work needed to close Phase 0
 
-1. Complete private comparisons of desktop, other menu/status contexts, menu states and
-   native scaling. Commit independently transcribed facts and PyTurbo baselines;
-   keep original-IDE images and binaries out of the repository and shipped app.
+1. Keep the PyTurbo visual baseline passing on the exact release candidate.
 2. Complete the [native shortcut matrix](fidelity-status.md#keyboard-capture-matrix),
    recording browser/OS versions, focus, conflicts and fullscreen/Keyboard Lock
    support. Keep unavailable-device results open.

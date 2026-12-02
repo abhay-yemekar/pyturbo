@@ -13,6 +13,7 @@ completed implementation or verification.
 | Hosting design        | Free Cloudflare Pages, Git integration, `main` production branch and previews |
 | Default screen        | Exact 80×25 with side bars; Fill available                                    |
 | Native cell size      | Keep the plan's 9×16 cells and 720×400 canvas; reconsider only with the owner |
+| Visual acceptance     | PyTurbo's own retro desktop, with a Py menu badge and cyan editor title strip |
 | Identifiers           | Factory light green; Classic Yellow preset                                    |
 | Phones                | Landscape, exact look and touch controls                                      |
 | Pause after run       | Off by default; optional setting                                              |
@@ -29,6 +30,9 @@ choices and stack deviations require confirmation before implementation.
 On 27 October the owner reaffirmed the 9×16 target after learning that the
 reference emulator renders 8×16 cells at 640×400 with some different glyph shapes.
 The emulator's bitmap dimensions do not replace the agreed PyTurbo target.
+The owner delegated the remaining visual direction on 1 December. Phase 0 now
+checks PyTurbo's own menu bar, desktop, and status line at the agreed cell size
+and scales. The original roadmap remains the record of the initial brief.
 The owner approved continuing implementation while real browser/OS and device
 checks remain explicitly open. Automated Chromium, Firefox and Playwright WebKit
 results do not certify Safari, macOS/iOS, Android or physical shortcut capture.

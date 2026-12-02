@@ -122,11 +122,11 @@ Python line-by-line stepping experience.
 
 ## Shell and packages
 
-**≡ → Python shell (REPL)**, also reached by File → DOS shell, opens a Python
+**Py → Python shell (REPL)**, also reached by File → DOS shell, opens a Python
 shell rather than Windows Command Prompt. Try `answer = 6`, then `answer * 7`.
 Enter submits a command; Escape leaves the shell.
 
-Imports can load compatible built-in Pyodide packages. Use **≡ → Package
+Imports can load compatible built-in Pyodide packages. Use **Py → Package
 manager (pip)…** for compatible pure-Python wheels, for example
 `pyfiglet==1.0.4`. Packages are fetched from the network and execute code in
 your browser. Desktop-only binary extensions, subprocesses, and arbitrary

@@ -1,9 +1,9 @@
 # Fidelity and Phase 0 verification
 
-The implementation follows the agreed PyTurbo plan. Private original-IDE
-captures now establish color attributes, the Colors group/item order and its
-cell geometry. A complete pixel comparison is still pending. Passing unit tests
-does not certify overall visual fidelity or complete Phase 0.
+The reference measurements below describe earlier releases. Current releases
+use PyTurbo's own colors, command bar, and title strip as the visual baseline.
+The [accepted decisions](decisions.md) preserve the agreed 9×16 font and
+80×25 default grid.
 
 The [Phase 0 checklist](phase-zero-status.md) maps verified evidence and remaining
 work to each foundation task and exit criterion. **Phase 0 is not complete.**

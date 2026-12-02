@@ -9,10 +9,11 @@
    you can edit while it loads.
 3. Click inside the blue editor. A new file has a name such as `NONAME00.PY`.
 
-The gray top row contains menus. The blue window holds your source code. Its
-bottom edge shows the cursor’s line and column. The bottom status row shows
-useful keys. On smaller screens, buttons provide Run, Stop, Save, Open, Menu,
-User screen, Trace, Step, and DOS mode actions.
+The dark command bar starts with the **Py** menu. The blue window holds your
+source code. Its cyan strip shows the active filename, and its bottom edge
+shows the cursor’s line and column. The bottom status row lists keys for Run,
+User screen, and other common commands. On smaller screens, buttons provide
+Run, Stop, Save, Open, Menu, User screen, Trace, Step, and DOS mode.
 
 ![Hello World in PyTurbo’s blue editor](../images/manual-editor.png)
 

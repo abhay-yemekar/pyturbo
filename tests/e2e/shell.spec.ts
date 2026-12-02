@@ -82,13 +82,21 @@ test('uses the native VGA grid and integer scaling with a 16-colour canvas', asy
     path: screenshotPath,
     contentType: 'image/png',
   });
+  await page.keyboard.press('Alt+r');
   for (const [width, height, scale] of [
+    [800, 500, 1],
     [1600, 900, 2],
     [2400, 1300, 3],
   ]) {
     await page.setViewportSize({ width, height });
     await expect.poll(async () => (await canvas.boundingBox())?.width).toBe(720 * scale);
     await expect.poll(async () => (await canvas.boundingBox())?.height).toBe(400 * scale);
+    await expect(canvas).toHaveScreenshot(`run-menu-${scale}x.png`, {
+      timeout: 30_000,
+      maxDiffPixels: 0,
+      threshold: 0,
+      scale: 'css',
+    });
   }
 });
 
@@ -259,7 +267,7 @@ test('applies independent symbol and menu colours from the Colors dialog', async
   await expect.poll(() => hasColour(6, 0, [0, 0, 170])).toBe(true);
 });
 
-test('places reference menu captions on their cells and opens File from its right margin', async ({
+test('shows the Py badge and editor title strip and opens File from its right margin', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 800, height: 500 });
@@ -267,27 +275,39 @@ test('places reference menu captions on their cells and opens File from its righ
   const canvas = page.getByRole('img', { name: /VGA desktop/ });
   const atlasResponse = await page.request.get('/fonts/Px437_IBM_VGA_9x16.atlas.json');
   const atlas = (await atlasResponse.json()) as { glyphs: number[][] };
-  const foregroundMask = (column: number) =>
-    canvas.evaluate((element, x) => {
-      const context = (element as HTMLCanvasElement).getContext('2d');
-      if (!context) throw new Error('Canvas 2D is unavailable');
-      const pixels = context.getImageData(x * 9, 0, 9, 16).data;
-      return Array.from({ length: 144 }, (_, index) =>
-        pixels[index * 4] === 170 && pixels[index * 4 + 1] === 0 && pixels[index * 4 + 2] === 0
-          ? 1
-          : 0,
-      );
-    }, column);
-  for (const [column, code] of [
-    [2, 0xf0],
-    [5, 0x46],
-  ]) {
+  const foregroundMask = (column: number, color: number[]) =>
+    canvas.evaluate(
+      (element, { column, color }) => {
+        const context = (element as HTMLCanvasElement).getContext('2d');
+        if (!context) throw new Error('Canvas 2D is unavailable');
+        const pixels = context.getImageData(column * 9, 0, 9, 16).data;
+        return Array.from({ length: 144 }, (_, index) =>
+          color.every((channel, offset) => pixels[index * 4 + offset] === channel) ? 1 : 0,
+        );
+      },
+      { column, color },
+    );
+  for (const [column, glyph, color] of [
+    [1, 'P', [255, 255, 255]],
+    [5, 'F', [85, 255, 255]],
+  ] as const) {
     await expect
-      .poll(() => foregroundMask(column))
+      .poll(() => foregroundMask(column, [...color]))
       .toEqual(
-        atlas.glyphs[code].flatMap((row) => Array.from({ length: 9 }, (_, x) => (row >> x) & 1)),
+        atlas.glyphs[glyph.charCodeAt(0)].flatMap((row) =>
+          Array.from({ length: 9 }, (_, x) => (row >> x) & 1),
+        ),
       );
   }
+  await expect
+    .poll(() =>
+      canvas.evaluate((element: HTMLCanvasElement) => {
+        const context = element.getContext('2d');
+        if (!context) throw new Error('Canvas 2D is unavailable');
+        return [...context.getImageData(20 * 9, 16, 1, 1).data];
+      }),
+    )
+    .toEqual([0, 170, 170, 255]);
   const rect = await canvas.boundingBox();
   if (!rect) throw new Error('Canvas is missing');
   await page.mouse.click(rect.x + 9 * 9 + 2, rect.y + 2);
@@ -299,7 +319,7 @@ test('places reference menu captions on their cells and opens File from its righ
         return [...context.getImageData(9 * 9, 0, 1, 1).data];
       }),
     )
-    .toEqual([0, 170, 0, 255]);
+    .toEqual([0, 170, 170, 255]);
   await page.keyboard.press('n');
   await expect(page.getByTestId('editor')).toHaveValue('');
 });
@@ -450,7 +470,7 @@ test('navigates Colors groups, long item lists and grids by keyboard and pointer
   await expect(page.getByTestId('editor')).toBeFocused();
 });
 
-test('matches original selected-disabled menu colors independently of custom roles', async ({
+test('distinguishes selected-disabled menu items independently of custom roles', async ({
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 800, height: 500 });
@@ -523,7 +543,9 @@ test('matches original selected-disabled menu colors independently of custom rol
   }
 });
 
-test('matches the measured Run Compile and Debug menu border cells', async ({ page }, testInfo) => {
+test('draws the Run Compile and Debug menu borders on their own panels', async ({
+  page,
+}, testInfo) => {
   await page.setViewportSize({ width: 800, height: 500 });
   await shellReady(page);
   const source = await page.getByTestId('editor').inputValue();
@@ -542,12 +564,14 @@ test('matches the measured Run Compile and Debug menu border cells', async ({ pa
           const columns: number[] = [];
           for (let column = 0; column < 80; column++) {
             const pixels = context.getImageData(column * 9, 16, 9, 16).data;
+            let hasBorder = false;
+            let hasPanel = false;
             for (let pixel = 0; pixel < pixels.length; pixel += 4) {
-              if (pixels[pixel] === 0 && pixels[pixel + 1] === 0 && pixels[pixel + 2] === 0) {
-                columns.push(column);
-                break;
-              }
+              const [r, g, b] = pixels.slice(pixel, pixel + 3);
+              if (r === 85 && g === 255 && b === 255) hasBorder = true;
+              if (r === 0 && g === 0 && b === 0) hasPanel = true;
             }
+            if (hasBorder && hasPanel) columns.push(column);
           }
           return columns;
         }),
@@ -578,7 +602,7 @@ test('renders three VGA periods in menu captions and uses the measured right mar
             let mask = 0;
             for (let x = 0; x < 9; x++) {
               const pixel = (row * 9 + x) * 4;
-              if (pixels[pixel] === 0 && pixels[pixel + 1] === 0 && pixels[pixel + 2] === 0)
+              if (pixels[pixel] === 255 && pixels[pixel + 1] === 255 && pixels[pixel + 2] === 255)
                 mask |= 1 << x;
             }
             return mask;
@@ -596,7 +620,7 @@ test('renders three VGA periods in menu captions and uses the measured right mar
         return Array.from(context.getImageData(49 * 9 + 4, 7 * 16 + 8, 1, 1).data).slice(0, 3);
       }),
     )
-    .toEqual([0, 170, 0]);
+    .toEqual([0, 170, 170]);
   await canvas.click({ position: { x: 49.5 * 9, y: 7.5 * 16 } });
   await expect(page.getByRole('dialog', { name: 'Arguments', exact: true })).toBeAttached();
   await page.keyboard.press('Escape');
