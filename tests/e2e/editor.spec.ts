@@ -136,7 +136,7 @@ test('returns keyboard input to the editor after clicking an empty desktop margi
   await expect(editor).toHaveValue('print("Hello)');
 });
 
-test.describe('reference editor position indicator', () => {
+test.describe('PyTurbo editor position indicator', () => {
   test.use({ serviceWorkers: 'block' });
   test('anchors coordinates and restores the modified cell when saving', async ({
     page,
@@ -158,7 +158,7 @@ test.describe('reference editor position indicator', () => {
             for (let y = 0; y < 16; y++)
               for (let x = 0; x < 9; x++) {
                 const foreground = !!(glyphs[column][y] & (1 << x));
-                const expected = foreground ? [255, 255, 255, 255] : [0, 0, 170, 255];
+                const expected = foreground ? [85, 255, 255, 255] : [0, 0, 170, 255];
                 const offset = (y * glyphs.length * 9 + column * 9 + x) * 4;
                 const actual = Array.from(data.slice(offset, offset + 4));
                 if (actual.some((byte, index) => byte !== expected[index]))
@@ -168,7 +168,7 @@ test.describe('reference editor position indicator', () => {
         },
         Array.from(
           cells,
-          (character) => atlas.glyphs[character === '═' ? 0xcd : character.charCodeAt(0)],
+          (character) => atlas.glyphs[character === '─' ? 0xc4 : character.charCodeAt(0)],
         ),
       );
     await expect.poll(() => mismatch(indicatorReference.cases[0].cells)).toBeNull();
@@ -182,7 +182,7 @@ test.describe('reference editor position indicator', () => {
     const source = await editor.inputValue();
     await page.keyboard.press('F2');
     await expect(page.getByRole('status')).toContainText('NONAME00.PY saved.');
-    const savedCells = indicatorReference.cases[3].cells.replaceAll('*', '═');
+    const savedCells = indicatorReference.cases[3].cells.replaceAll('*', '─');
     await expect.poll(() => mismatch(savedCells)).toBeNull();
     await expect(editor).toHaveValue(source);
   });

@@ -23,12 +23,12 @@ function group(key: string, label: string, entries: Array<[string, number]>): Co
 }
 
 const menu: Array<[string, number]> = [
-  ['Border', 0x70],
-  ['Selection Bar', 0x20],
-  ['Normal Text', 0x70],
-  ['Disabled Entry', 0x78],
-  ['First Letter', 0x74],
-  ['Selected Letter', 0x24],
+  ['Border', 0x0b],
+  ['Selection Bar', 0x30],
+  ['Normal Text', 0x0f],
+  ['Disabled Entry', 0x07],
+  ['First Letter', 0x0b],
+  ['Selected Letter', 0x31],
 ];
 const cyanWindow: Array<[string, number]> = [
   ['Inactive Title', 0x31],
@@ -45,15 +45,14 @@ const cyanWindow: Array<[string, number]> = [
   ['Arrows', 0x31],
 ];
 
-/** Group order and attribute bytes transcribed from the original IDE, 27 Oct 2026.
- * Private reference images are excluded from the repository. See docs/fidelity-status.md.
- */
+/** Editable color roles for PyTurbo's canvas. Saved overrides keep their role keys. */
 export const COLOR_GROUPS: ColorGroup[] = [
   group('mainMenu', 'Main Menu', [
-    ['Selection Bar', 0x20],
-    ['Normal Text', 0x70],
-    ['First Letter', 0x74],
-    ['Selected Letter', 0x24],
+    ['Selection Bar', 0x30],
+    ['Normal Text', 0x0f],
+    ['First Letter', 0x0b],
+    ['Selected Letter', 0x31],
+    ['Brand', 0x6f],
   ]),
   group('pulldown', 'Pulldown Menus', menu),
   group('popup', 'Popup Menus', menu),
@@ -62,8 +61,8 @@ export const COLOR_GROUPS: ColorGroup[] = [
     ['Inactive Border', 0x17],
     ['Marked Text', 0x71],
     ['Normal Text', 0x1e],
-    ['Active Title', 0x1f],
-    ['Active Border', 0x1f],
+    ['Active Title', 0x30],
+    ['Active Border', 0x1b],
     ['Icons', 0x1a],
     ['Scroll Bar', 0x13],
     ['Thumb Tab', 0x31],
@@ -132,7 +131,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     ['Selected Example', 0x71],
   ]),
   group('status', 'Status Line', [
-    ['Hot Keys', 0x74],
+    ['Hot Keys', 0x71],
     ['Normal Text', 0x70],
   ]),
   group('project', 'Project Window', cyanWindow),
@@ -190,7 +189,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     ['Active Letter', 0x3e],
     ['Disabled Entry', 0x38],
   ]),
-  group('desktop', 'Desktop Color', [['Desktop Color', 0x71]]),
+  group('desktop', 'Desktop Color', [['Desktop Color', 0x00]]),
 ];
 
 export const COLOR_DEFAULTS: Record<string, number> = Object.fromEntries(

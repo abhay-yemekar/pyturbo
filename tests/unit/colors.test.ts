@@ -18,7 +18,7 @@ const menuReference = JSON.parse(
   }>;
 };
 
-describe('reference IDE palettes', () => {
+describe('PyTurbo color roles', () => {
   it.each(menuReference.cases)(
     'retains selected-disabled cells for $name menu colors',
     (reference) => {
@@ -41,7 +41,7 @@ describe('reference IDE palettes', () => {
       shell.drawMenu(menu);
       for (let x = 30; x < 54; x++) expect(buffer.get(x, 4)?.attr).toBe(reference.selectedDisabled);
       expect(buffer.get(31, 4)?.ch).toBe('L');
-      expect(buffer.get(29, 4)?.attr).toBe(0x70);
+      expect(buffer.get(29, 4)?.attr).toBe(0x0b);
     },
   );
 
@@ -101,7 +101,7 @@ describe('reference IDE palettes', () => {
       identifier: 0x1c,
     };
     expect(colorAttribute(colors, 'identifier')).toBe(0x1d);
-    expect(colorAttribute(colors, 'editActiveTitle')).toBe(0x1f);
+    expect(colorAttribute(colors, 'editActiveTitle')).toBe(0x30);
     expect(colorAttribute(colors, 'outputActiveBorder')).toBe(0x0f);
     expect(colorAttribute(colors, 'outputActiveTitle')).toBe(0x2e);
     expect(colorAttribute({ undefined: 0x4f }, 'notAColor', 0x07)).toBe(0x07);
@@ -147,8 +147,8 @@ describe('reference IDE palettes', () => {
     expect(buffer.get(56, 4)).toEqual({ ch: '•', attr: 0x07 });
     expect(buffer.get(55, 3)?.ch).toBe('┌');
     expect(buffer.get(68, 3)?.ch).toBe('┐');
-    expect(buffer.get(62, 11)).toEqual({ ch: '•', attr: 0x20 });
-    expect(buffer.get(56, 16)?.attr).toBe(0x20);
+    expect(buffer.get(65, 11)).toEqual({ ch: '•', attr: 0x30 });
+    expect(buffer.get(56, 16)?.attr).toBe(0x30);
     expect(layout.buttons).toHaveLength(3);
     state.group = 19;
     state.focus = 'item';

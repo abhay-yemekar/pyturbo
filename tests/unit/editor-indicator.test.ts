@@ -37,7 +37,7 @@ function frame(
   return { buffer, editor, row: y + 9, source };
 }
 
-describe('reference editor indicator geometry', () => {
+describe('PyTurbo editor indicator geometry', () => {
   for (const origin of [
     { x: 0, y: 1, width: 80 },
     { x: 4, y: 3, width: 60 },

@@ -17,7 +17,7 @@ or Cancel/Escape to discard the dialog. Disabled commands are unavailable.
 
 | Menu    | Useful commands                                                                                          |
 | ------- | -------------------------------------------------------------------------------------------------------- |
-| ≡       | Repaint desktop, Python shell, package manager, Python documentation                                     |
+| Py      | Repaint desktop, Python shell, package manager, Python documentation                                     |
 | File    | New, Open, Save, Save as, Save all, download/upload, share, Print, shell, Quit                           |
 | Edit    | Undo/redo, clipboard operations, Clear, Copy example, Show clipboard                                     |
 | Search  | Find, Replace, Search again, Go to line, previous/next error, Locate function                            |

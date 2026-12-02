@@ -25,7 +25,7 @@ const unavailable = (label: string): MenuItem =>
 
 export const menus: Menu[] = [
   {
-    label: '~≡~',
+    label: 'Py',
     x: 0,
     items: [
       item('Repaint desktop', 'repaint'),

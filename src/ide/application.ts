@@ -850,11 +850,12 @@ export class Application {
         b.text(1, b.rows - 1, 'Press Enter to return to the editor', attr);
       }
     } else {
-      b.fill(0, 1, b.cols, b.rows - 2, '░', this.attr('desktop', 0x71));
+      b.fill(0, 1, b.cols, b.rows - 2, ' ', this.attr('desktop', 0x00));
       for (const window of this.windows) this.drawWindow(window, window === this.active);
       this.drawMenuBar();
       b.fill(0, b.rows - 1, b.cols, 1, ' ', this.attr('status', 0x70));
-      let status = '~F1~ Help  ~F2~ Save  ~F3~ Open  ~Alt-F9~ Compile  ~F9~ Make  ~F10~ Menu';
+      let status =
+        '~F1~ Help  ~F2~ Save  ~F3~ Open  ~Ctrl-F9~ Run  ~Alt-F5~ User screen  ~F10~ Menu';
       const selected = this.menuStack.at(-1);
       if (this.dialog?.colors)
         status = `~F1~ Help │ ${this.dialog.colors.focus === 'group' ? 'Chooses general color group to modify' : this.dialog.colors.focus === 'item' ? 'Chooses color item to modify' : 'Tab changes controls; arrow keys choose colors'}`;
@@ -873,7 +874,7 @@ export class Application {
         b.rows - 1,
         status,
         this.attr('status', 0x70),
-        this.attr('statusHotKeys', 0x74),
+        this.attr('statusHotKeys', 0x71),
       );
       if (this.moveMode)
         b.text(
@@ -1026,19 +1027,17 @@ export class Application {
     const icons = this.attr(`${group}Icons`, 0x1a);
     this.shadow(r.x, r.y, r.w, r.h);
     b.fill(r.x, r.y, r.w, r.h, ' ', textAttr);
-    b.box(r.x, r.y, r.w, r.h, active, frameAttr);
+    b.box(r.x, r.y, r.w, r.h, active && !window.editor, frameAttr);
     const title = ` ${window.editor?.filename ?? window.title} `;
-    b.text(
-      r.x + Math.max(6, Math.floor((r.w - title.length) / 2)),
-      r.y,
-      title.slice(0, r.w - 15),
-      titleAttr,
-    );
+    const titleX = window.editor ? 6 : Math.max(6, Math.floor((r.w - title.length) / 2));
+    const titleControlAttr = window.editor ? titleAttr : frameAttr;
+    if (window.editor) b.fill(r.x + 1, r.y, r.w - 2, 1, ' ', titleAttr);
+    b.text(r.x + titleX, r.y, title.slice(0, r.w - 15), titleAttr);
     b.text(r.x + r.w - 7, r.y, String(window.id), titleAttr);
     if (active) {
-      b.text(r.x + 2, r.y, '[■]', frameAttr);
+      b.text(r.x + 2, r.y, '[■]', titleControlAttr);
       b.set(r.x + 3, r.y, '■', icons);
-      b.text(r.x + r.w - 5, r.y, `[${window.restore ? '↕' : '↑'}]`, frameAttr);
+      b.text(r.x + r.w - 5, r.y, `[${window.restore ? '↕' : '↑'}]`, titleControlAttr);
       b.set(r.x + r.w - 4, r.y, window.restore ? '↕' : '↑', icons);
       b.text(r.x + r.w - 2, r.y + r.h - 1, '─┘', icons);
     }
@@ -1221,18 +1220,25 @@ export class Application {
       : menus[index].x;
   }
   private menuBarX(index: number): number {
-    // The original left-hand captions start one cell after their popup origin.
-    return this.menuX(index) + (index < 9 ? 1 : 0);
+    return this.menuX(index) + (index > 0 && index < 9 ? 1 : 0);
   }
   private drawMenuBar(): void {
     const b = this.buffer;
-    b.fill(0, 0, b.cols, 1, ' ', this.attr('menu', 0x70));
+    const normal = this.attr('menu', 0x0f);
+    const selection = this.attr('selectedMenu', 0x30);
+    b.fill(0, 0, b.cols, 1, ' ', normal);
     menus.forEach((menu, index) => {
       const selected =
         this.menuStack[0]?.top === index ||
         (this.menuFocused && this.menuStack.length === 0 && this.menuIndex === index);
       const x = this.menuBarX(index);
-      const attr = this.attr(selected ? 'selectedMenu' : 'menu', selected ? 0x20 : 0x70);
+      if (index === 0) {
+        const badge = selected ? selection : this.attr('mainMenuBrand', 0x6f);
+        b.fill(x, 0, plain(menu.label).length + 2, 1, ' ', badge);
+        b.text(x + 1, 0, plain(menu.label), badge);
+        return;
+      }
+      const attr = selected ? selection : normal;
       if (selected) b.fill(x, 0, plain(menu.label).length + 2, 1, ' ', attr);
       this.hotText(
         x + 1,
@@ -1241,7 +1247,7 @@ export class Application {
         attr,
         this.attr(
           selected ? 'mainMenuSelectedLetter' : 'mainMenuFirstLetter',
-          selected ? 0x24 : 0x74,
+          selected ? 0x31 : 0x0b,
         ),
       );
     });
@@ -1272,9 +1278,9 @@ export class Application {
   private drawMenu(menu: OpenMenu): void {
     const b = this.buffer;
     const height = menu.items.length + 2;
-    const normal = this.attr('pulldownNormalText', 0x70);
-    const selectedAttr = this.attr('pulldownSelectionBar', 0x20);
-    const border = this.attr('pulldownBorder', 0x70);
+    const normal = this.attr('pulldownNormalText', 0x0f);
+    const selectedAttr = this.attr('pulldownSelectionBar', 0x30);
+    const border = this.attr('pulldownBorder', 0x0b);
     this.shadow(menu.x, menu.y, menu.width, height);
     b.fill(menu.x, menu.y, menu.width, height, ' ', normal);
     b.box(menu.x + 1, menu.y, menu.width - 2, height, false, border);
@@ -1288,7 +1294,7 @@ export class Application {
       const attr = item.disabled
         ? selected
           ? 0x08 // Original IDE retains this attribute even with custom menu colors.
-          : this.attr('pulldownDisabledEntry', 0x78)
+          : this.attr('pulldownDisabledEntry', 0x07)
         : selected
           ? selectedAttr
           : normal;
@@ -1302,7 +1308,7 @@ export class Application {
           ? attr
           : this.attr(
               selected ? 'pulldownSelectedLetter' : 'pulldownFirstLetter',
-              selected ? 0x24 : 0x74,
+              selected ? 0x31 : 0x0b,
             ),
       );
       if (item.shortcut)
