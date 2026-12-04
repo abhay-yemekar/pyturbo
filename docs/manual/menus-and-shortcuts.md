@@ -67,10 +67,16 @@ clipboard and undo actions. Disabling that setting restores conflicting
 WordStar aliases. See [editing sequences](editing-and-files.md#wordstar-sequences)
 before changing command sets.
 
-Keyboard events received by the app and shortcuts captured by the physical
-browser/OS are different. Menus and touch controls provide alternatives.
-**F11** and system screenshot chords are left to the browser/OS; the **DOS mode**
-button requests the app’s fullscreen mode. Real-device capture remains a
-[verification limit](settings-and-troubleshooting.md#differences-and-current-limits).
+**F11** toggles browser fullscreen in Chrome and Edge on Windows. Use
+PyTurbo’s **DOS mode** button to enter app fullscreen and request Keyboard
+Lock where supported. In DOS mode, both browsers still switched tabs on
+**Ctrl+Tab**, while **Ctrl+T** reached the editor and deleted text up to the
+next word boundary. System screenshot shortcuts stay with your operating system.
+
+To switch between PyTurbo windows, choose **Window → Next** or press **F6**.
+To close the active PyTurbo window, choose **Window → Close** or press **Alt+F3**.
+Menus and touch controls are available when the browser takes a shortcut.
+See the [keyboard capture matrix](../fidelity-status.md#keyboard-capture-matrix)
+for verified browser behavior.
 
 **Next:** [Settings and troubleshooting →](settings-and-troubleshooting.md)

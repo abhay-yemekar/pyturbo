@@ -304,23 +304,19 @@ transcribed from the original IDE.
 
 ## Keyboard capture matrix
 
-The matrix remains incomplete. Partial native Chrome/Windows observations are
-recorded in the [Phase 0 checklist](phase-zero-status.md#native-chrome-spot-checks-29-october-2026);
-the installed browser version and remaining keys still need verification.
-Calling `preventDefault()` in
-the application does not establish that a browser or OS reserved key was
-captured. Playwright WebKit also does not establish behaviour on real Safari or
-iOS. Menus and visible controls must remain usable for unavailable shortcuts.
-The owner approved continuing implementation with these real-device gates open.
+The [Phase 0 checklist](phase-zero-status.md#native-chrome-and-edge-checks-2-december-2026)
+records the Windows browser versions and results by key and mode. Entries
+below are partial unless every key in the group is accounted for. Menus and
+visible controls provide alternatives to reserved shortcuts.
 
-| Key group                                  | Chrome/Windows                               | Edge/Windows                     | Firefox/Windows       | Safari/macOS          | Safari/iOS                    |
-| ------------------------------------------ | -------------------------------------------- | -------------------------------- | --------------------- | --------------------- | ----------------------------- |
-| F1/F3/F5/F6/F10/F11                        | First five observed; F11 pending             | Pending                          | Pending               | Pending               | No physical F-keys by default |
-| Alt+letter menus, Alt+F1/F3/F4/F5/F7/F8/F9 | Alt+R observed; Alt+C conflict; rest pending | Pending                          | Pending               | Pending               | Pending hardware keyboard     |
-| Ctrl+F1–F9, Ctrl+W/T/N/Tab                 | Ctrl+T opened browser tab; rest pending      | Pending                          | Pending               | Pending               | Pending hardware keyboard     |
-| Ctrl+K/Q WordStar sequences                | Pending                                      | Pending                          | Pending               | Pending               | Pending hardware keyboard     |
-| Clipboard and IME                          | Pending                                      | Pending                          | Pending               | Pending               | Pending                       |
-| Fullscreen Keyboard Lock                   | Pending support/permission check             | Pending support/permission check | Pending support check | Pending support check | Pending support check         |
+| Key group                                  | Chrome/Windows                                        | Edge/Windows                                          | Firefox/Windows      | Safari/macOS                                     | Safari/iOS                |
+| ------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------- | -------------------- | ------------------------------------------------ | ------------------------- |
+| F1/F3/F5/F6/F10/F11                        | First five reached PyTurbo. F11 toggled fullscreen.   | F11 toggled browser fullscreen.                       | Pending              | Owner reports F1/F3/F5/F10 worked.               | Requires hardware F-keys  |
+| Alt+letter menus, Alt+F1/F3/F4/F5/F7/F8/F9 | Alt+F/R and Alt+F5 worked. Extension took Alt+C.      | Alt+F, Alt+F3 and Alt+F5 worked.                      | Pending              | Owner reports Option+R and Option+F5 worked.     | Pending hardware keyboard |
+| Ctrl+F1–F9, Ctrl+W/T/N/Tab                 | Ctrl+F9 ran Python. Ctrl+T/N/Tab went to Chrome.      | Ctrl+F9 ran Python. Ctrl+T/W/Tab went to Edge.        | Pending              | Owner reports Ctrl+F9 and live input worked.     | Pending hardware keyboard |
+| Ctrl+K/Q WordStar sequences                | Pending                                               | Pending                                               | Pending              | Pending                                          | Pending hardware keyboard |
+| Clipboard and IME                          | Pending                                               | Pending                                               | Pending              | Pending                                          | Pending                   |
+| DOS mode and Keyboard Lock                 | Ctrl+T edited. Ctrl+W/N stayed in app. Ctrl+Tab left. | Ctrl+T edited. Ctrl+W/N stayed in app. Ctrl+Tab left. | Engine fallback only | Owner reports DOS mode worked. Key capture open. | Pending                   |
 
 Real Android Chrome, phone landscape layout, touch controls, screen readers,
 performance budgets and offline runtime/package behaviour remain separate
