@@ -309,14 +309,14 @@ records the Windows browser versions and results by key and mode. Entries
 below are partial unless every key in the group is accounted for. Menus and
 visible controls provide alternatives to reserved shortcuts.
 
-| Key group                                  | Chrome/Windows                                        | Edge/Windows                                   | Firefox/Windows     | Safari/macOS                                   | Safari/iOS                    |
-| ------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------- | ------------------- | ---------------------------------------------- | ----------------------------- |
-| F1/F3/F5/F6/F10/F11                        | First five reached PyTurbo. F11 toggled fullscreen.   | F11 toggled browser fullscreen.                | Pending             | Owner reports F1/F3/F5/F10 worked.             | Requires hardware F-keys      |
-| Alt+letter menus, Alt+F1/F3/F4/F5/F7/F8/F9 | Alt+F/R and Alt+F5 worked. Extension took Alt+C.       | Alt+F, Alt+F3 and Alt+F5 worked.                | Pending             | Owner reports Option+R and Option+F5 worked.   | Pending hardware keyboard     |
-| Ctrl+F1–F9, Ctrl+W/T/N/Tab                 | Ctrl+F9 ran Python. Ctrl+T/N/Tab went to Chrome.       | Ctrl+F9 ran Python. Ctrl+T/W/Tab went to Edge.  | Pending             | Owner reports Ctrl+F9 and live input worked.   | Pending hardware keyboard     |
-| Ctrl+K/Q WordStar sequences                | Pending                                               | Pending                                        | Pending             | Pending                                        | Pending hardware keyboard     |
-| Clipboard and IME                          | Pending                                               | Pending                                        | Pending             | Pending                                        | Pending                       |
-| DOS mode and Keyboard Lock                 | Ctrl+T edited. Ctrl+W/N stayed in app. Ctrl+Tab left. | Ctrl+T edited. Ctrl+W/N stayed in app. Ctrl+Tab left. | Engine fallback only | Owner reports DOS mode worked. Key capture open. | Pending                       |
+| Key group                                  | Chrome/Windows                                        | Edge/Windows                                          | Firefox/Windows      | Safari/macOS                                     | Safari/iOS                |
+| ------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------- | -------------------- | ------------------------------------------------ | ------------------------- |
+| F1/F3/F5/F6/F10/F11                        | First five reached PyTurbo. F11 toggled fullscreen.   | F11 toggled browser fullscreen.                       | Pending              | Owner reports F1/F3/F5/F10 worked.               | Requires hardware F-keys  |
+| Alt+letter menus, Alt+F1/F3/F4/F5/F7/F8/F9 | Alt+F/R and Alt+F5 worked. Extension took Alt+C.      | Alt+F, Alt+F3 and Alt+F5 worked.                      | Pending              | Owner reports Option+R and Option+F5 worked.     | Pending hardware keyboard |
+| Ctrl+F1–F9, Ctrl+W/T/N/Tab                 | Ctrl+F9 ran Python. Ctrl+T/N/Tab went to Chrome.      | Ctrl+F9 ran Python. Ctrl+T/W/Tab went to Edge.        | Pending              | Owner reports Ctrl+F9 and live input worked.     | Pending hardware keyboard |
+| Ctrl+K/Q WordStar sequences                | Pending                                               | Pending                                               | Pending              | Pending                                          | Pending hardware keyboard |
+| Clipboard and IME                          | Pending                                               | Pending                                               | Pending              | Pending                                          | Pending                   |
+| DOS mode and Keyboard Lock                 | Ctrl+T edited. Ctrl+W/N stayed in app. Ctrl+Tab left. | Ctrl+T edited. Ctrl+W/N stayed in app. Ctrl+Tab left. | Engine fallback only | Owner reports DOS mode worked. Key capture open. | Pending                   |
 
 Real Android Chrome, phone landscape layout, touch controls, screen readers,
 performance budgets and offline runtime/package behaviour remain separate
